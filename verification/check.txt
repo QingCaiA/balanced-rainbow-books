@@ -1,0 +1,376 @@
+Source checks passed for 11 modules and 48 named public theorems and lemmas.
+$ lean --version
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Checking git rev-parse HEAD and git status --porcelain --untracked-files=no
+mathlib
+c44e0c8ee63ca166450922a373c7409c5d26b00b
+plausible
+77e08eddc486491d7b9e470926b3dbe50319451a
+LeanSearchClient
+25078369972d295301f5a1e53c3e5850cf6d9d4c
+importGraph
+e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b
+proofwidgets
+c4919189477c3221e6a204008998b0d724f49904
+aesop
+5d50b08dedd7d69b3d9b3176e0d58a23af228884
+Qq
+fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02
+batteries
+f5d04a9c4973d401c8c92500711518f7c656f034
+Cli
+02dbd02bc00ec4916e99b04b2245b30200e200d0
+LEAN_PATH consists of a fresh build directory and the package build paths.
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Packing.olean Books/Packing.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Model.olean Books/Model.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Forcing.olean Books/Forcing.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Forest.olean Books/Forest.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Blocks.olean Books/Blocks.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Directions.olean Books/Directions.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Powers.olean Books/Powers.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Classification.olean Books/Classification.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Squares.olean Books/Squares.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books/Resilience.olean Books/Resilience.lean
+$ lean -j1 -DwarningAsError=true -o $BUILD/Books.olean Books.lean
+PASS fresh compilation
+$ lean -j1 -DwarningAsError=true Audit.lean
+def Books.Packed : {I C : Type} → Finset I → (I → Finset C) → Prop :=
+fun {I C : Type} (t : Finset I) (e : I → Finset C) => ∀ i ∈ t, ∀ j ∈ t, i ≠ j → Disjoint (e i) (e j)
+def Books.star : {I C : Type} → [inst : DecidableEq C] → Finset I → (I → Finset C) → C → Finset I :=
+fun {I C : Type} [DecidableEq C] (s : Finset I) (e : I → Finset C) (x : C) => {j ∈ s | x ∈ e j}
+def Books.nbr : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Finset V → (V → V → C) → V → C → Finset V :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (S : Finset V) (f : V → V → C) (x : V) (c : C) =>
+  {y ∈ S.erase x | f x y = c}
+structure Books.Balanced {V C : Type} [DecidableEq V] [DecidableEq C] (S : Finset V) (A : Finset C) (f : V → V → C)
+  (d : ℕ) : Prop
+number of parameters: 8
+fields:
+  Books.Balanced.sym : ∀ (x y : V), f x y = f y x
+  Books.Balanced.colors : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → f x y ∈ A
+  Books.Balanced.reg : ∀ x ∈ S, ∀ c ∈ A, (Books.nbr S f x c).card = d
+constructor:
+  Books.Balanced.mk {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d : ℕ}
+    (sym : ∀ (x y : V), f x y = f y x) (colors : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → f x y ∈ A)
+    (reg : ∀ x ∈ S, ∀ c ∈ A, (Books.nbr S f x c).card = d) : Books.Balanced S A f d
+def Books.pair : {V C : Type} → [inst : DecidableEq C] → (V → V → C) → V → V → V → Finset C :=
+fun {V C : Type} [DecidableEq C] (f : V → V → C) (x y z : V) => {f x z, f y z}
+def Books.paths : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Finset V → (V → V → C) → V → V → Finset V :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (S : Finset V) (f : V → V → C) (x y : V) =>
+  {z ∈ S.erase x | z ≠ y ∧ f x z ≠ f y z}
+def Books.pages : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Finset V → (V → V → C) → V → V → Finset V :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (S : Finset V) (f : V → V → C) (x y : V) =>
+  {z ∈ Books.paths S f x y | f x y ∉ Books.pair f x y z}
+def Books.FanAt : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Bool → Finset V → (V → V → C) → V → V → Finset V → Prop :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (b : Bool) (S : Finset V) (f : V → V → C) (x y : V) (T : Finset V) =>
+  x ∈ S ∧
+    y ∈ S ∧ x ≠ y ∧ T ⊆ Books.paths S f x y ∧ Books.Packed T (Books.pair f x y) ∧ (b = true → T ⊆ Books.pages S f x y)
+def Books.Contains : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Bool → Finset V → (V → V → C) → ℕ → Prop :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (b : Bool) (S : Finset V) (f : V → V → C) (r : ℕ) =>
+  ∃ (x : V) (y : V) (T : Finset V), Books.FanAt b S f x y T ∧ T.card = r
+def Books.Blocks : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Finset V → Finset C → (V → V → C) → Prop :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (S : Finset V) (A : Finset C) (f : V → V → C) =>
+  ∀ x ∈ S,
+    ∀ y ∈ S,
+      x ≠ y →
+        ∃ (g : V → Finset C),
+          (∀ z ∈ Books.pages S f x y, (g z).card = 3 ∧ g z ⊆ A.erase (f x y) ∧ Books.pair f x y z ⊆ g z) ∧
+            ∀ z ∈ Books.pages S f x y, ∀ w ∈ Books.pages S f x y, g z = g w ∨ Disjoint (g z) (g w)
+def Books.lex : {V W C : Type} → [inst : DecidableEq V] → (V → V → C) → (W → W → C) → V × W → V × W → C :=
+fun {V W C : Type} [DecidableEq V] (f : V → V → C) (g : W → W → C) (a b : V × W) =>
+  if a.1 = b.1 then g a.2 b.2 else f a.1 b.1
+@[reducible] def Books.Ternary.Space : ℕ → Type :=
+fun (k : ℕ) => Fin k → Fin 3
+def Books.Ternary.dir : {k : ℕ} → Books.Ternary.Space k → Finset (Books.Ternary.Space k) :=
+fun {k : ℕ} (v : Books.Ternary.Space k) => {v, -v}
+def Books.Ternary.palette : (k : ℕ) → Finset (Finset (Books.Ternary.Space k)) :=
+fun (k : ℕ) => Finset.image Books.Ternary.dir (Finset.univ.erase 0)
+def Books.Ternary.paint : {k : ℕ} → Books.Ternary.Space k → Books.Ternary.Space k → Finset (Books.Ternary.Space k) :=
+fun {k : ℕ} (x y : Books.Ternary.Space k) => Books.Ternary.dir (y - x)
+def Books.Ternary.q : ℕ → ℕ :=
+fun (k : ℕ) => (3 ^ k - 1) / 2
+@[reducible] def Books.Plan : Type :=
+List (Option ℕ)
+def Books.Valid : ℕ → Books.Plan → Prop :=
+fun (n : ℕ) (P : Books.Plan) =>
+  List.foldr (fun (p : Option ℕ) (next : ℕ → Prop) (j : ℕ) => p.elim (next (j + 1)) fun (i : ℕ) => i < j ∧ next (j + 1))
+    (fun (x : ℕ) => True) P n
+def Books.cost : Books.Plan → ℕ :=
+fun (P : Books.Plan) => List.foldr (fun (p : Option ℕ) (c : ℕ) => p.elim c fun (x : ℕ) => 1 + c) 0 P
+def Books.edges : Bool → ℕ → Books.Plan → ℕ :=
+fun (b : Bool) (r : ℕ) (P : Books.Plan) => (2 * r + if b = true then 1 else 0) + Books.cost P
+def Books.Grows : {V C : Type} →
+  [inst : DecidableEq C] → Finset V → (V → V → C) → List V → Finset C → Books.Plan → Prop :=
+fun {V C : Type} [DecidableEq C] (S : Finset V) (f : V → V → C) (L : List V) (D : Finset C) (P : Books.Plan) =>
+  List.foldr
+    (fun (p : Option ℕ) (next : List V → Finset C → Prop) (vertices : List V) (colors : Finset C) =>
+      p.elim (∃ z ∈ S, z ∉ vertices ∧ next (vertices ++ [z]) colors) fun (i : ℕ) =>
+        ∃ (h : i < vertices.length),
+          ∃ z ∈ S, z ∉ vertices ∧ f vertices[i] z ∉ colors ∧ next (vertices ++ [z]) (insert (f vertices[i] z) colors))
+    (fun (x : List V) (x : Finset C) => True) P L D
+def Books.used : {V C : Type} → [inst : DecidableEq C] → Bool → (V → V → C) → V → V → Finset V → Finset C :=
+fun {V C : Type} [DecidableEq C] (b : Bool) (f : V → V → C) (x y : V) (T : Finset V) =>
+  (if b = true then {f x y} else ∅) ∪ T.biUnion (Books.pair f x y)
+def Books.Copy : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Bool → ℕ → Books.Plan → Finset V → (V → V → C) → Prop :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (b : Bool) (r : ℕ) (P : Books.Plan) (S : Finset V) (f : V → V → C) =>
+  ∃ (x : V) (y : V) (T : Finset V),
+    Books.FanAt b S f x y T ∧
+      T.card = r ∧ ∃ (L : List V), L.Nodup ∧ L.toFinset = T ∧ Books.Grows S f (x :: y :: L) (Books.used b f x y T) P
+def Books.Forces : Bool → ℕ → Books.Plan → Prop :=
+fun (b : Bool) (r : ℕ) (P : Books.Plan) =>
+  ∃ (N : ℕ),
+    ∀ (V C : Type) [inst : DecidableEq V] [inst_1 : DecidableEq C] (S : Finset V) (A : Finset C) (f : V → V → C)
+      (d : ℕ),
+      A.card = Books.edges b r P → S.card = A.card * d + 1 → N ≤ S.card → Books.Balanced S A f d → Books.Copy b r P S f
+def Books.limit : Bool → ℕ → ℕ :=
+fun (b : Bool) (k : ℕ) => if b = true then Books.Ternary.q k else Books.Ternary.q k + 1
+def Books.leaves : ℕ → Books.Plan :=
+fun (n : ℕ) => List.replicate n (some 0)
+def Books.common : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Finset V → (V → V → C) → C → V → V → ℕ :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (S : Finset V) (f : V → V → C) (a : C) (x y : V) =>
+  (Books.nbr S f x a ∩ Books.nbr S f y a).card
+def Books.loss : {V C : Type} →
+  [inst : DecidableEq V] → [inst : DecidableEq C] → Finset V → (V → V → C) → (V → V → Finset V) → V → V → ℕ :=
+fun {V C : Type} [DecidableEq V] [DecidableEq C] (S : Finset V) (f : V → V → C) (R : V → V → Finset V) (x y : V) =>
+  (Books.paths S f x y).card - (R x y).card
+Books.packing {I C : Type} [DecidableEq I] [DecidableEq C] (s : Finset I) (e : I → Finset C) (d : ℕ)
+  (he : ∀ j ∈ s, (e j).card = 2) (hd : ∀ (c : C), (Books.star s e c).card ≤ 2 * d) :
+  ∃ t ⊆ s,
+    Books.Packed t e ∧
+      s.card ≤ 3 * d * t.card ∧
+        (s.card = 3 * d * t.card →
+          (∀ j ∈ s, ∀ c ∈ e j, (Books.star s e c).card = 2 * d) ∧
+            (s.Nonempty →
+              ∃ (z : C) (P : Finset C),
+                P.card = 2 ∧ (Books.star s e z).card = 2 * d ∧ ∀ j ∈ Books.star s e z, ∃ c ∈ P, e j = {c, z}))
+'Books.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.deficit {I C : Type} [DecidableEq I] [DecidableEq C] {s : Finset I} {e : I → Finset C} {d : ℕ}
+  (he : ∀ j ∈ s, (e j).card = 2) (hd : ∀ (c : C), (Books.star s e c).card ≤ 2 * d) {p : ℕ}
+  (hm : ∀ r ⊆ s, Books.Packed r e → r.card ≤ p) {c : C} (hc : (Books.star s e c).Nonempty) :
+  2 * s.card + 2 * d ≤ 6 * d * p + (Books.star s e c).card
+'Books.deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.mem_paths {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {f : V → V → C} {x y z : V} :
+  z ∈ Books.paths S f x y ↔ z ≠ x ∧ z ∈ S ∧ z ≠ y ∧ f x z ≠ f y z
+'Books.mem_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.pair_size {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {f : V → V → C} {x y z : V}
+  (h : z ∈ Books.paths S f x y) : (Books.pair f x y z).card = 2
+'Books.pair_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.restrict_fan {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {f : V → V → C} {x y : V} {b : Bool}
+  {T U : Finset V} (h : Books.FanAt b S f x y T) (hu : U ⊆ T) : Books.FanAt b S f x y U
+'Books.restrict_fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.take_fan {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {f : V → V → C} {x y : V} {b : Bool}
+  {T : Finset V} {r : ℕ} (h : Books.FanAt b S f x y T) (hr : r ≤ T.card) : Books.Contains b S f r
+'Books.take_fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.size {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d : ℕ} {x : V}
+  (h : Books.Balanced S A f d) (hx : x ∈ S) : S.card = A.card * d + 1
+'Books.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.deg_le {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d : ℕ} {x : V}
+  (h : Books.Balanced S A f d) (hx : x ∈ S) (c : C) : (Books.nbr S f x c).card ≤ d
+'Books.deg_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.star_sub {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {f : V → V → C} {x y : V} {T : Finset V}
+  (ht : T ⊆ Books.paths S f x y) (c : C) : Books.star T (Books.pair f x y) c ⊆ Books.nbr S f x c ∪ Books.nbr S f y c
+'Books.star_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.star_le {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d : ℕ}
+  {x y : V} (h : Books.Balanced S A f d) (hx : x ∈ S) (hy : y ∈ S) {T : Finset V} (ht : T ⊆ Books.paths S f x y)
+  (c : C) : (Books.star T (Books.pair f x y) c).card ≤ 2 * d
+'Books.star_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.path_sum {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d : ℕ}
+  {x : V} (h : Books.Balanced S A f d) (hx : x ∈ S) :
+  ∑ y ∈ S.erase x, (Books.paths S f x y).card = (S.erase x).card * ((S.erase x).card - d)
+'Books.path_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.surviving {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d : ℕ}
+  {x y : V} (h : Books.Balanced S A f d) (hx : x ∈ S) (hy : y ∈ S) {T : Finset V} (ht : T ⊆ Books.paths S f x y) :
+  ∃ R ⊆ T, Books.Packed R (Books.pair f x y) ∧ T.card ≤ 3 * d * R.card
+'Books.surviving' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.robust_book {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ}
+  {x : V} (h : Books.Balanced S A f d) (hx : x ∈ S) (hd : 0 < d) (hm : 1 ≤ A.card) (budget : Finset V → Prop)
+  (hb : ∀ (B : Finset V), budget B → 3 * d * s + 2 * (d - 1) + B.card < (A.card - 1) * d) :
+  ∃ y ∈ S.erase x,
+    ∀ (B : Finset V), budget B → ∃ (T : Finset V), Books.FanAt true S f x y T ∧ Disjoint T B ∧ s + 1 ≤ T.card
+'Books.robust_book' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.book {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ} {x : V}
+  (h : Books.Balanced S A f d) (hx : x ∈ S) (hd : 0 < d) (hm : 3 * (s + 1) ≤ A.card) :
+  ∃ (y : V) (T : Finset V), Books.FanAt true S f x y T ∧ T.card = s + 1
+'Books.book' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.closure {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ}
+  {x y : V} (h : Books.Balanced S A f d) (hd : 0 < d) (hm : 3 * s + 1 ≤ A.card) (hn : ¬Books.Contains false S f (s + 1))
+  (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y) {z : V} (hz : z ∈ S) (hzx : z ≠ x) (hzy : z ≠ y) (hc : f x z = f x y) :
+  f y z = f x y
+'Books.closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.biclique {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ}
+  {x : V} (h : Books.Balanced S A f d) (hx : x ∈ S) (hd : 3 ≤ d) (hs : 1 ≤ s) (hm : 3 * s + 1 ≤ A.card) :
+  Books.Contains false S f (s + 1)
+'Books.biclique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.block_bound {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {x y : V}
+  {T : Finset V} (h : Books.Blocks S A f) (hc : f x y ∈ A) (ht : Books.FanAt true S f x y T) : 3 * T.card + 1 ≤ A.card
+'Books.block_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.drop_spine {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {f : V → V → C} {x y : V} {T : Finset V}
+  (ht : Books.FanAt false S f x y T) : ∃ (R : Finset V), Books.FanAt true S f x y R ∧ T.card ≤ R.card + 1
+'Books.drop_spine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.block_paths {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {x y : V}
+  {T : Finset V} (h : Books.Blocks S A f) (hc : f x y ∈ A) (ht : Books.FanAt false S f x y T) : 3 * T.card ≤ A.card + 2
+'Books.block_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.lex_balance {V W C : Type} [DecidableEq V] [DecidableEq W] [DecidableEq C] {S : Finset V} {A : Finset C}
+  {f : V → V → C} {d : ℕ} {D : Finset W} {g : W → W → C} {b : ℕ} (hf : Books.Balanced S A f d)
+  (hg : Books.Balanced D A g b) : Books.Balanced (S ×ˢ D) A (Books.lex f g) (d * D.card + b)
+'Books.lex_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.lex_blocks {V W C : Type} [DecidableEq V] [DecidableEq W] [DecidableEq C] {S : Finset V} {A : Finset C}
+  {f : V → V → C} {D : Finset W} {g : W → W → C} (hsymm : ∀ (u v : V), f u v = f v u) (hf : Books.Blocks S A f)
+  (hg : Books.Blocks D A g) : Books.Blocks (S ×ˢ D) A (Books.lex f g)
+'Books.lex_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.twice {k : ℕ} (u : Books.Ternary.Space k) : u + u = -u
+'Books.Ternary.twice' depends on axioms: [propext, Quot.sound]
+Books.Ternary.direction {k : ℕ} {u v : Books.Ternary.Space k} :
+  Books.Ternary.dir u = Books.Ternary.dir v ↔ u = v ∨ u = -v
+'Books.Ternary.direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.balanced (k : ℕ) : Books.Balanced Finset.univ (Books.Ternary.palette k) Books.Ternary.paint 2
+'Books.Ternary.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.count (k : ℕ) : (Books.Ternary.palette k).card * 2 + 1 = 3 ^ k
+'Books.Ternary.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.blocks (k : ℕ) : Books.Blocks Finset.univ (Books.Ternary.palette k) Books.Ternary.paint
+'Books.Ternary.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.palette_size (k : ℕ) : (Books.Ternary.palette k).card = Books.Ternary.q k
+'Books.Ternary.palette_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.recurrence (k : ℕ) : Books.Ternary.q (k + 1) = 3 * Books.Ternary.q k + 1
+'Books.Ternary.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.unbounded (k : ℕ) : k ≤ Books.Ternary.q k
+'Books.Ternary.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.base_bound {k : ℕ} {x y : Books.Ternary.Space (k + 1)} {T : Finset (Books.Ternary.Space (k + 1))}
+  (h : Books.FanAt false Finset.univ Books.Ternary.paint x y T) : T.card ≤ Books.Ternary.q k
+'Books.Ternary.base_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.Ternary.powers (k n : ℕ) :
+  ∃ (V : Type) (_inst : DecidableEq V) (S : Finset V) (f : V → V → Finset (Books.Ternary.Space k)) (d : ℕ),
+    n + 1 ≤ d ∧
+      S.card = (3 ^ k) ^ (n + 1) ∧
+        Books.Balanced S (Books.Ternary.palette k) f d ∧ Books.Blocks S (Books.Ternary.palette k) f
+'Books.Ternary.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.grow {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d : ℕ}
+  (h : Books.Balanced S A f d) (hs : d ≤ S.card) (P : Books.Plan) (L : List V) (D : Finset C) (hl : ∀ v ∈ L, v ∈ S)
+  (hp : Books.Valid L.length P) (hd : L.length + List.length P ≤ d) (ha : D.card + Books.cost P ≤ A.card) :
+  Books.Grows S f L D P
+'Books.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.core_iff {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d r : ℕ}
+  (h : Books.Balanced S A f d) {b : Bool} {P : Books.Plan} (hp : Books.Valid (r + 2) P) (hs : d ≤ S.card)
+  (hd : r + 2 + List.length P ≤ d) (ha : Books.edges b r P ≤ A.card) : Books.Copy b r P S f ↔ Books.Contains b S f r
+'Books.core_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.guarantee {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d k : ℕ}
+  (hk : 1 ≤ k) (b : Bool) (h : Books.Balanced S A f d) (hne : S.Nonempty) (hd : 3 ≤ d)
+  (hm : Books.Ternary.q (k + 1) ≤ A.card) : Books.Contains b S f (Books.limit b k)
+'Books.guarantee' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.counterexamples (k N : ℕ) :
+  ∃ (V : Type) (_inst : DecidableEq V) (S : Finset V) (f : V → V → Finset (Books.Ternary.Space (k + 1))) (d : ℕ),
+    N ≤ d ∧
+      N ≤ S.card ∧
+        S.card = (Books.Ternary.palette (k + 1)).card * d + 1 ∧
+          Books.Balanced S (Books.Ternary.palette (k + 1)) f d ∧
+            ∀ (b : Bool) (r : ℕ), Books.Contains b S f r → r ≤ Books.limit b k
+'Books.counterexamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.degree_two (k : ℕ) :
+  (Books.Ternary.palette (k + 1)).card = 3 * Books.Ternary.q k + 1 ∧
+    Books.Balanced Finset.univ (Books.Ternary.palette (k + 1)) Books.Ternary.paint 2 ∧
+      ¬Books.Contains false Finset.univ Books.Ternary.paint (Books.Ternary.q k + 1)
+'Books.degree_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.positive {k r : ℕ} {b : Bool} {P : Books.Plan} (hk : 1 ≤ k) (hp : Books.Valid (r + 2) P)
+  (hm : Books.Ternary.q (k + 1) ≤ Books.edges b r P) (hr : r ≤ Books.limit b k) (V C : Type) [DecidableEq V]
+  [DecidableEq C] (S : Finset V) (A : Finset C) (f : V → V → C) (d : ℕ) :
+  A.card = Books.edges b r P →
+    S.card = A.card * d + 1 →
+      Books.edges b r P * max 3 (r + 2 + List.length P) + 1 ≤ S.card → Books.Balanced S A f d → Books.Copy b r P S f
+'Books.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.classification {k r : ℕ} {b : Bool} {P : Books.Plan} (hk : 1 ≤ k) (hp : Books.Valid (r + 2) P)
+  (hm : Books.edges b r P = Books.Ternary.q (k + 1)) : Books.Forces b r P ↔ r ≤ Books.limit b k
+'Books.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.leaves_ok (n v : ℕ) (hv : 0 < v) : Books.Valid v (Books.leaves n) ∧ Books.cost (Books.leaves n) = n
+'Books.leaves_ok' depends on axioms: [propext, Quot.sound]
+Books.switch (k : ℕ) (hk : 2 ≤ k) :
+  Books.edges false (Books.Ternary.q k + 1) (Books.leaves (Books.Ternary.q k - 1)) = Books.Ternary.q (k + 1) ∧
+    Books.edges true (Books.Ternary.q k + 1) (Books.leaves (Books.Ternary.q k - 2)) = Books.Ternary.q (k + 1) ∧
+      Books.Forces false (Books.Ternary.q k + 1) (Books.leaves (Books.Ternary.q k - 1)) ∧
+        ¬Books.Forces true (Books.Ternary.q k + 1) (Books.leaves (Books.Ternary.q k - 2))
+'Books.switch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.thirteen :
+  Books.edges false 5 (Books.leaves 3) = 13 ∧
+    Books.edges true 5 (Books.leaves 2) = 13 ∧
+      Books.Forces false 5 (Books.leaves 3) ∧ ¬Books.Forces true 5 (Books.leaves 2)
+'Books.thirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.squares {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d : ℕ}
+  (h : Books.Balanced S A f d) (hne : S.Nonempty) {a b : C} (ha : a ∈ A) (hb : b ∈ A) :
+  d ^ 4 ≤ ∑ z ∈ S, ∑ w ∈ S, Books.common S f a z w * Books.common S f b z w
+'Books.squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.overlap {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ}
+  {x y : V} {a b : C} {R : Finset V} (h : Books.Balanced S A f d) (hx : x ∈ S) (hy : y ∈ S) (ha : a ∈ A) (hb : b ∈ A)
+  (hab : a ≠ b) (hs : A.card = 3 * s + 1) (hr : R ⊆ Books.paths S f x y)
+  (hm : ∀ t ⊆ R, Books.Packed t (Books.pair f x y) → t.card ≤ s) :
+  Books.common S f a x y * Books.common S f b x y + d * R.card ≤ d * (3 * d * s)
+'Books.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.row_bound {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ}
+  {x : V} {a b : C} (h : Books.Balanced S A f d) (hx : x ∈ S) (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b)
+  (hs : A.card = 3 * s + 1) (U : V → V → Finset V) (hr : ∀ y ∈ S.erase x, U x y ⊆ Books.paths S f x y)
+  (hm : ∀ y ∈ S.erase x, ∀ t ⊆ U x y, Books.Packed t (Books.pair f x y) → t.card ≤ s) :
+  ∑ y ∈ S, Books.common S f a x y * Books.common S f b x y ≤ d * d + d * ∑ y ∈ S.erase x, Books.loss S f U x y
+'Books.row_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.removal {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ}
+  (h : Books.Balanced S A f d) (hne : S.Nonempty) (hd : 0 < d) (hp : 1 ≤ s) (hs : A.card = 3 * s + 1)
+  (U : V → V → Finset V) (hr : ∀ x ∈ S, ∀ y ∈ S.erase x, U x y ⊆ Books.paths S f x y)
+  (hm : ∀ x ∈ S, ∀ y ∈ S.erase x, ∀ t ⊆ U x y, Books.Packed t (Books.pair f x y) → t.card ≤ s) :
+  d ^ 3 ≤ S.card * d + ∑ x ∈ S, ∑ y ∈ S.erase x, Books.loss S f U x y
+'Books.removal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.robust_pair {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ}
+  (h : Books.Balanced S A f d) (hne : S.Nonempty) (hd : 0 < d) (hp : 1 ≤ s) (hs : A.card = 3 * s + 1) {h0 : ℕ}
+  (budget : S.card * d + S.card * ((S.card - 1) * h0) < d ^ 3) :
+  ∃ x ∈ S,
+    ∃ y ∈ S.erase x,
+      ∀ (B : Finset V), B.card ≤ h0 → ∃ (T : Finset V), Books.FanAt false S f x y T ∧ Disjoint T B ∧ T.card = s + 1
+'Books.robust_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.edge_resilience {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C}
+  {d s : ℕ} (h : Books.Balanced S A f d) (hne : S.Nonempty) (hd : 0 < d) (hp : 1 ≤ s) (hs : A.card = 3 * s + 1)
+  (E : V → Finset V) (budget : S.card * d + 2 * S.card * ∑ x ∈ S, (E x).card < d ^ 3) :
+  ∃ (x : V) (y : V) (T : Finset V), Books.FanAt false S f x y T ∧ T.card = s + 1 ∧ Disjoint T (E x ∪ E y)
+'Books.edge_resilience' depends on axioms: [propext, Classical.choice, Quot.sound]
+Books.recolor {V C : Type} [DecidableEq V] [DecidableEq C] {S : Finset V} {A : Finset C} {f : V → V → C} {d s : ℕ}
+  (h : Books.Balanced S A f d) (hne : S.Nonempty) (hd : 0 < d) (hp : 1 ≤ s) (hs : A.card = 3 * s + 1) (g : V → V → C)
+  (_sym : ∀ (x y : V), g x y = g y x)
+  (budget : S.card * d + 2 * S.card * ∑ x ∈ S, {y ∈ S.erase x | f x y ≠ g x y}.card < d ^ 3) :
+  Books.Contains false S g (s + 1)
+'Books.recolor' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS transitive axiom audit for 267 declarations, union [propext, Quot.sound, Classical.choice]
+$ lean -j1 -DwarningAsError=true --run Replay.lean
+Books.Packing  46 declarations
+Books.Model  41 declarations
+Books.Forcing  23 declarations
+Books.Forest  18 declarations
+Books.Blocks  14 declarations
+Books.Directions  41 declarations
+Books.Powers  14 declarations
+Books.Classification  37 declarations
+Books.Squares  14 declarations
+Books.Resilience  19 declarations
+Books  0 declarations
+267 entries, 0 identical repeats
+PASS kernel replay, 11 modules, 267 declarations, 227 theorem declarations
+SHA-256 of verification inputs
+55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea  lean-toolchain
+434dfc79431cdf26c6418d4395ac55ccec5ca154033d43734f7c84a4bb868c09  lakefile.toml
+5228031685a559c941100c94b32113da2518cf3928ca926bb9af17bfb73cc73b  lake-manifest.json
+3117aeea23772c1b221d4b2d51e30112e2bf14dbe08d56ef707778a136a0c350  Replay.lean
+3b609496187c01ebb173b21af85c42d2f18065e6600dffd2fc89133f127b3a79  Audit.lean
+26a20e9e66486d3a26e895e5c95b7cd3ec285eda6055894d1b824885fce2f2be  Books.lean
+bd462f010c3aba1d61f57ff113b6f667568944139e563156011c467656047248  verify.py
+85b4dae64a880f5721dc602b77afde5c872f3a5ffd89ae8906e82be06b9d83c6  Books/Blocks.lean
+6cdea4219988d226df434b8bc140a22248dd201e9a7d5473a30a0814f1952be1  Books/Classification.lean
+b02aee69e6b9555b7027955ca7d63c642bbabb2ff5da2897ad51bdffbe5ee9e3  Books/Directions.lean
+ff11f0368796660e8e1ba635100222112d3fe4d3bf34c0f8f5f4cf848ee6559d  Books/Forcing.lean
+a213a0863c76caf0fa7f380701c87e0d44685b2bf543743c9512bbe94b526811  Books/Forest.lean
+ca9ff36ab6cb29fe586fc5dca7f417e00d336239a8c7d95ac2c2cf72d298f2c6  Books/Model.lean
+eda951741ef6b33bae0863605390edc10eece5f825f406b56e0dd0575829e659  Books/Packing.lean
+d2696048825e1d727a4c296edfbba4d0c4e7d877cee0dd74d6768b2fdf98ed99  Books/Powers.lean
+9434c586d9e2a3cf73d108f0d66ac20b605710f97e1282031a603dc905aaddeb  Books/Resilience.lean
+67cce2d5d3f92b459570cdb1a1743d1f10bade8bc128106a164ba56e69fb8c0e  Books/Squares.lean
+PASS all checks

@@ -1,0 +1,4 @@
+dim=2 power=1 n=9 m=4 d=2   (book,biclique):frequency {(1, 1): 8}
+dim=2 power=2 n=81 m=4 d=20   (book,biclique):frequency {(1, 1): 8, (1, 2): 72}
+dim=3 power=1 n=27 m=13 d=2   (book,biclique):frequency {(4, 4): 26}
+dim=3 power=2 n=729 m=13 d=56   (book,biclique):frequency {(4, 4): 26, (4, 5): 702}
